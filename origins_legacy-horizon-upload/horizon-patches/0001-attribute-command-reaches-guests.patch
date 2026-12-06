@@ -1,0 +1,21 @@
+--- a/crates/horizon-client/src/game/commands/world_cmds.rs	2026-11-04 08:33:26.000000000 +0000
++++ b/crates/horizon-client/src/game/commands/world_cmds.rs	2026-11-08 20:11:19.892290749 +0000
+@@ -759,6 +759,18 @@
+         let Some(target) = targets.first().copied() else {
+             return Ok(0);
+         };
++        // A guest of a hosted world or server: the player's own branch below, run with the
++        // guest's state swapped in and as their turn, as `/effect` does (`for_player`). Its
++        // `Target::Player` is then the guest.
++        if matches!(target, Target::Guest(_)) {
++            return self
++                .for_player(target, |g| g.cmd_attribute_on(id, ctx, Target::Player))
++                .unwrap_or(Ok(0));
++        }
++        self.cmd_attribute_on(id, ctx, target)
++    }
++    /// `/attribute` on `target`: the player in place, or a mob.
++    fn cmd_attribute_on(&mut self, id: &str, ctx: &Context, target: Target) -> R<i32> {
+         let Some(Arg::Resource(attribute)) = ctx.get("attribute").cloned() else {
+             return Ok(0);
+         };

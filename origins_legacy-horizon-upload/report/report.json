@@ -1,0 +1,1991 @@
+{
+  "id": "origins-legacy",
+  "name": "Origins: Legacy",
+  "version": "1.12.20+26.3",
+  "jar": "Origins-Legacy-1.12.20+26.3.jar",
+  "verdict": "Partly convertible",
+  "counts": {
+    "auto": 9,
+    "content": 8,
+    "needs-mapping": 9,
+    "needs-translation": 8,
+    "unsupported": 8
+  },
+  "intermediary": false,
+  "entrypoints": {
+    "main": [
+      "io.github.apace100.origins.Origins"
+    ],
+    "client": [
+      "io.github.apace100.origins.OriginsClient"
+    ],
+    "modmenu": [
+      "io.github.apace100.origins.integration.ModMenuIntegration"
+    ],
+    "cardinal-components-entity": [
+      "io.github.apace100.origins.registry.ModComponents"
+    ],
+    "calio:ordered-resource-listener": [
+      "io.github.apace100.origins.Origins"
+    ]
+  },
+  "features": [
+    {
+      "category": "event",
+      "in": "io/github/apace100/origins/Origins",
+      "detail": "CommandRegistrationCallback.EVENT",
+      "horizon": "hook `command`",
+      "status": "needs-translation",
+      "note": "Server commands. Horizon's command hook is client-side."
+    },
+    {
+      "category": "content",
+      "in": "io/github/apace100/origins/Origins",
+      "detail": "registers blocks or items in code",
+      "horizon": "content mod (.hmod)",
+      "status": "content",
+      "note": "Registration and properties: horizon-port-pack carries them as a content mod."
+    },
+    {
+      "category": "event",
+      "in": "io/github/apace100/origins/OriginsClient",
+      "detail": "EntityRendererRegistry.register",
+      "horizon": null,
+      "status": "unsupported",
+      "note": "Custom entity renderers aren't supported."
+    },
+    {
+      "category": "event",
+      "in": "io/github/apace100/origins/OriginsClient",
+      "detail": "KeyMappingHelper.registerKeyMapping",
+      "horizon": "hook `key`",
+      "status": "auto",
+      "note": "Mojang-named variant of KeyBindingHelper."
+    },
+    {
+      "category": "event",
+      "in": "io/github/apace100/origins/OriginsClient",
+      "detail": "ClientTickEvents.START_CLIENT_TICK",
+      "horizon": "hook `tick`",
+      "status": "auto",
+      "note": "START and END of the tick both land on Horizon's one tick hook."
+    },
+    {
+      "category": "event",
+      "in": "io/github/apace100/origins/badge/BadgeManager",
+      "detail": "ServerPlayNetworking.send",
+      "horizon": null,
+      "status": "unsupported",
+      "note": "Custom packets aren't supported."
+    },
+    {
+      "category": "class",
+      "in": "io/github/apace100/origins/content/OrbOfOriginItem",
+      "detail": "extends Item",
+      "horizon": null,
+      "status": "needs-translation",
+      "note": "Overrides use, appendHoverText, getTargets: the content ports, that behaviour needs native code."
+    },
+    {
+      "category": "class",
+      "in": "io/github/apace100/origins/content/TemporaryCobwebBlock",
+      "detail": "extends WebBlock",
+      "horizon": null,
+      "status": "needs-translation",
+      "note": "No mapping for this superclass yet."
+    },
+    {
+      "category": "class",
+      "in": "io/github/apace100/origins/entity/EnderianPearlEntity",
+      "detail": "extends ThrowableItemProjectile",
+      "horizon": null,
+      "status": "needs-translation",
+      "note": "No mapping for this superclass yet."
+    },
+    {
+      "category": "mixin",
+      "in": "io/github/apace100/origins/mixin/ArgumentTypesMixin.registerApoliArgumentTypes",
+      "detail": "@Inject(RETURN) on ArgumentTypeInfos.bootstrap",
+      "horizon": "RETURN",
+      "status": "needs-mapping",
+      "note": "Horizon's RETURN runs at every normal exit and passes the return value on. No Horizon function known for ArgumentTypeInfos.bootstrap: run `match`."
+    },
+    {
+      "category": "mixin",
+      "in": "io/github/apace100/origins/mixin/ConduitOnLandMixin.allowConduitPowerOnLand",
+      "detail": "@WrapOperation(INVOKE) on ConduitBlockEntity.applyEffects at Lnet/minecraft/world/entity/player/Player;isInWaterOrRain()Z",
+      "horizon": "WRAP_OPERATION",
+      "status": "needs-mapping",
+      "note": "No Horizon function known for ConduitBlockEntity.applyEffects: run `match`. The call it hooks (Player.isInWaterOrRain) isn't mapped to a Rust function yet."
+    },
+    {
+      "category": "mixin",
+      "in": "io/github/apace100/origins/mixin/DebugContextMixin",
+      "detail": "mixin into Window with no injectors (interfaces or @Shadow only)",
+      "horizon": null,
+      "status": "needs-translation",
+      "note": "Usually adds an interface or fields to a game class: needs a manual change."
+    },
+    {
+      "category": "mixin",
+      "in": "io/github/apace100/origins/mixin/LikeWaterMixin.method_26317Proxy",
+      "detail": "@WrapOperation(INVOKE) on LivingEntity.travelInWater at Lnet/minecraft/world/entity/LivingEntity;getFluidFallingAdjustedMovement(DZLnet/minecraft/world/phys/Vec3;)Lnet/minecraft/world/phys/Vec3;",
+      "horizon": "WRAP_OPERATION",
+      "status": "needs-mapping",
+      "note": "No Horizon function known for LivingEntity.travelInWater: run `match`. The call it hooks (LivingEntity.getFluidFallingAdjustedMovement) isn't mapped to a Rust function yet."
+    },
+    {
+      "category": "mixin",
+      "in": "io/github/apace100/origins/mixin/LoginMixin.openOriginsGui",
+      "detail": "@Inject(TAIL) on PlayerList.placeNewPlayer",
+      "horizon": "RETURN on horizon_client::lan::hub::Hub::place_new_player",
+      "status": "auto",
+      "note": "Horizon has no TAIL: RETURN runs at every exit, early ones too."
+    },
+    {
+      "category": "mixin",
+      "in": "io/github/apace100/origins/mixin/NoCobwebSlowdownMixin.slowMovement",
+      "detail": "@Inject(HEAD) on Player.makeStuckInBlock",
+      "horizon": "HEAD on horizon_client::motion::MotionWorld<'_, '_, '_>::make_stuck_in_block",
+      "status": "auto",
+      "note": null
+    },
+    {
+      "category": "mixin",
+      "in": "io/github/apace100/origins/mixin/OriginUpgradeMixin.checkOriginUpgrade",
+      "detail": "@Inject(INVOKE) on PlayerAdvancements.award at Lnet/minecraft/server/PlayerAdvancements;unregisterListeners(Lnet/minecraft/advancements/AdvancementHolder;)V",
+      "horizon": "BEFORE_CALL on horizon_client::game::advancements::Game<'_>::award",
+      "status": "needs-mapping",
+      "note": "Only whole statements, plain let initializers and block tails can be selected. The call it hooks (PlayerAdvancements.unregisterListeners) isn't mapped to a Rust function yet."
+    },
+    {
+      "category": "mixin",
+      "in": "io/github/apace100/origins/mixin/ScareCreepersMixin.addGoals",
+      "detail": "@Inject(TAIL) on Creeper.registerGoals",
+      "horizon": "RETURN",
+      "status": "needs-mapping",
+      "note": "Horizon has no TAIL: RETURN runs at every exit, early ones too. No Horizon function known for Creeper.registerGoals: run `match`."
+    },
+    {
+      "category": "mixin",
+      "in": "io/github/apace100/origins/mixin/ScareCreepersMixin.redirectTargetGoal",
+      "detail": "@ModifyArg(INVOKE) on Creeper.registerGoals at Lnet/minecraft/world/entity/ai/goal/GoalSelector;addGoal(ILnet/minecraft/world/entity/ai/goal/Goal;)V",
+      "horizon": "MODIFY_ARG",
+      "status": "needs-mapping",
+      "note": "No Horizon function known for Creeper.registerGoals: run `match`. The call it hooks (GoalSelector.addGoal) isn't mapped to a Rust function yet."
+    },
+    {
+      "category": "mixin",
+      "in": "io/github/apace100/origins/mixin/SelectionInvulnerabilityMixin.makeOriginInvulnerable",
+      "detail": "@Inject(HEAD) on Entity.isInvulnerableToBase",
+      "horizon": "HEAD",
+      "status": "needs-mapping",
+      "note": "No Horizon function known for Entity.isInvulnerableToBase: run `match`."
+    },
+    {
+      "category": "mixin",
+      "in": "io/github/apace100/origins/mixin/ServerCheckMixin.resetServerOriginsState",
+      "detail": "@Inject(HEAD) on ConnectScreen.connect",
+      "horizon": "HEAD",
+      "status": "needs-mapping",
+      "note": "No Horizon function known for ConnectScreen.connect: run `match`."
+    },
+    {
+      "category": "mixin",
+      "in": "io/github/apace100/origins/mixin/WaterBreathingMixin$CanBreatheInWater.doWaterBreathing",
+      "detail": "@Inject(HEAD) on LivingEntity.canBreatheUnderwater",
+      "horizon": "HEAD",
+      "status": "needs-mapping",
+      "note": "No Horizon function known for LivingEntity.canBreatheUnderwater: run `match`."
+    },
+    {
+      "category": "mixin",
+      "in": "io/github/apace100/origins/mixin/WaterBreathingMixin$UpdateAir.tick",
+      "detail": "@Inject(TAIL) on Player.tick",
+      "horizon": "RETURN on horizon_client::attack_strength::AttackStrength::tick",
+      "status": "auto",
+      "note": "Horizon has no TAIL: RETURN runs at every exit, early ones too."
+    },
+    {
+      "category": "mixin",
+      "in": "io/github/apace100/origins/mixin/WaterBreathingMixin$UpdateAir.isSubmergedInProxy",
+      "detail": "@ModifyExpressionValue(INVOKE) on Player.tick at Lnet/minecraft/world/entity/player/Player;isEyeInFluid(Lnet/minecraft/tags/TagKey;)Z",
+      "horizon": "MODIFY_EXPRESSION_VALUE on horizon_client::attack_strength::AttackStrength::tick",
+      "status": "auto",
+      "note": "Selects an exact Rust expression: pick it in the target function."
+    },
+    {
+      "category": "mixin",
+      "in": "io/github/apace100/origins/mixin/WaterVisibilityMixin.getUnderwaterVisibility",
+      "detail": "@Inject(HEAD) on LocalPlayer.getWaterVision",
+      "horizon": "HEAD on horizon_client_render::fog::FogState::water_vision",
+      "status": "auto",
+      "note": null
+    },
+    {
+      "category": "event",
+      "in": "io/github/apace100/origins/networking/ModPackets",
+      "detail": "PayloadTypeRegistry.clientboundPlay",
+      "horizon": null,
+      "status": "unsupported",
+      "note": "Horizon speaks the vanilla protocol; custom packets aren't supported."
+    },
+    {
+      "category": "event",
+      "in": "io/github/apace100/origins/networking/ModPackets",
+      "detail": "PayloadTypeRegistry.register",
+      "horizon": null,
+      "status": "unsupported",
+      "note": "Horizon speaks the vanilla protocol; custom packets aren't supported."
+    },
+    {
+      "category": "event",
+      "in": "io/github/apace100/origins/networking/ModPackets",
+      "detail": "PayloadTypeRegistry.serverboundPlay",
+      "horizon": null,
+      "status": "unsupported",
+      "note": "Horizon speaks the vanilla protocol; custom packets aren't supported."
+    },
+    {
+      "category": "event",
+      "in": "io/github/apace100/origins/networking/ModPacketsC2S",
+      "detail": "ServerPlayNetworking.registerGlobalReceiver",
+      "horizon": null,
+      "status": "unsupported",
+      "note": "Custom packets aren't supported."
+    },
+    {
+      "category": "event",
+      "in": "io/github/apace100/origins/networking/ModPacketsS2C",
+      "detail": "ClientPlayConnectionEvents.INIT",
+      "horizon": "hook `tick`",
+      "status": "auto",
+      "note": "JOIN runs on the window's first tick with a player after none; DISCONNECT isn't mapped."
+    },
+    {
+      "category": "event",
+      "in": "io/github/apace100/origins/networking/ModPacketsS2C",
+      "detail": "ClientPlayNetworking.registerReceiver",
+      "horizon": null,
+      "status": "unsupported",
+      "note": "Custom packets aren't supported."
+    },
+    {
+      "category": "content",
+      "in": "io/github/apace100/origins/power/OriginsEntityConditions",
+      "detail": "registers blocks or items in code",
+      "horizon": "content mod (.hmod)",
+      "status": "content",
+      "note": "Registration and properties: horizon-port-pack carries them as a content mod."
+    },
+    {
+      "category": "content",
+      "in": "io/github/apace100/origins/power/OriginsPowerTypes",
+      "detail": "registers blocks or items in code",
+      "horizon": "content mod (.hmod)",
+      "status": "content",
+      "note": "Registration and properties: horizon-port-pack carries them as a content mod."
+    },
+    {
+      "category": "content",
+      "in": "io/github/apace100/origins/registry/ModBlocks",
+      "detail": "registers blocks or items in code",
+      "horizon": "content mod (.hmod)",
+      "status": "content",
+      "note": "Registration and properties: horizon-port-pack carries them as a content mod."
+    },
+    {
+      "category": "content",
+      "in": "io/github/apace100/origins/registry/ModEntities",
+      "detail": "registers blocks or items in code",
+      "horizon": "content mod (.hmod)",
+      "status": "content",
+      "note": "Registration and properties: horizon-port-pack carries them as a content mod."
+    },
+    {
+      "category": "content",
+      "in": "io/github/apace100/origins/registry/ModItems",
+      "detail": "registers blocks or items in code",
+      "horizon": "content mod (.hmod)",
+      "status": "content",
+      "note": "Registration and properties: horizon-port-pack carries them as a content mod."
+    },
+    {
+      "category": "content",
+      "in": "io/github/apace100/origins/registry/ModLoot",
+      "detail": "registers blocks or items in code",
+      "horizon": "content mod (.hmod)",
+      "status": "content",
+      "note": "Registration and properties: horizon-port-pack carries them as a content mod."
+    },
+    {
+      "category": "event",
+      "in": "io/github/apace100/origins/screen/ChooseOriginScreen",
+      "detail": "ClientPlayNetworking.send",
+      "horizon": null,
+      "status": "unsupported",
+      "note": "Custom packets aren't supported."
+    },
+    {
+      "category": "class",
+      "in": "io/github/apace100/origins/screen/OriginDisplayScreen",
+      "detail": "extends Screen",
+      "horizon": null,
+      "status": "needs-translation",
+      "note": "No general screen hook; simple option pages can use the settings hook."
+    },
+    {
+      "category": "class",
+      "in": "io/github/apace100/origins/screen/WaitForNextLayerScreen",
+      "detail": "extends Screen",
+      "horizon": null,
+      "status": "needs-translation",
+      "note": "No general screen hook; simple option pages can use the settings hook."
+    },
+    {
+      "category": "class",
+      "in": "io/github/apace100/origins/util/ChoseOriginCriterion",
+      "detail": "extends SimpleCriterionTrigger",
+      "horizon": null,
+      "status": "needs-translation",
+      "note": "No mapping for this superclass yet."
+    },
+    {
+      "category": "event",
+      "in": "io/github/apace100/origins/util/Scheduler",
+      "detail": "ServerTickEvents.END_SERVER_TICK",
+      "horizon": "hook `tick`",
+      "status": "auto",
+      "note": "The tick hook runs in every Game, the server's too: run server logic only when `!self.native_window()`."
+    },
+    {
+      "category": "content",
+      "in": "jar resources",
+      "detail": "45 asset files, 87 data files",
+      "horizon": "content mod (.hmod)",
+      "status": "content",
+      "note": "Recipes, loot, tags, models, textures, worldgen: horizon-port-pack carries these."
+    }
+  ],
+  "mappedCalls": [
+    {
+      "java": "net/minecraft/client/KeyMapping#<init>",
+      "kind": "method",
+      "uses": 1,
+      "horizon": "`self.native_mod_key(MOD_ID, name, default)`"
+    },
+    {
+      "java": "net/minecraft/client/KeyMapping#consumeClick",
+      "kind": "method",
+      "uses": 1,
+      "horizon": "`key == self.native_mod_key(..) && pressed, in the key hook`"
+    },
+    {
+      "java": "net/minecraft/client/Minecraft#getInstance",
+      "kind": "method",
+      "uses": 5,
+      "horizon": "`self`"
+    },
+    {
+      "java": "net/minecraft/client/Minecraft#player",
+      "kind": "field",
+      "uses": 3,
+      "horizon": "`self.native_player()`"
+    },
+    {
+      "java": "net/minecraft/client/gui/Font#split",
+      "kind": "method",
+      "uses": 3,
+      "horizon": "horizon_client_render::font::Font::split_formatted (suggested)"
+    },
+    {
+      "java": "net/minecraft/client/gui/Font#width",
+      "kind": "method",
+      "uses": 4,
+      "horizon": "`self.native_text_width(text)`"
+    },
+    {
+      "java": "net/minecraft/client/gui/GuiGraphicsExtractor#itemDecorations",
+      "kind": "method",
+      "uses": 1,
+      "horizon": "horizon_client_render::hud_overlays::item_decorations (suggested)"
+    },
+    {
+      "java": "net/minecraft/client/gui/screens/Screen#extractBackground",
+      "kind": "method",
+      "uses": 1,
+      "horizon": "horizon_client::game::screens::Screen::blurs_background (suggested)"
+    },
+    {
+      "java": "net/minecraft/client/player/LocalPlayer#getWaterVision",
+      "kind": "method",
+      "uses": 1,
+      "horizon": "horizon_client_render::fog::FogState::water_vision (suggested)"
+    },
+    {
+      "java": "net/minecraft/core/Registry#register",
+      "kind": "method",
+      "uses": 7,
+      "horizon": "content"
+    },
+    {
+      "java": "net/minecraft/core/registries/BuiltInRegistries#BLOCK",
+      "kind": "field",
+      "uses": 1,
+      "horizon": "content"
+    },
+    {
+      "java": "net/minecraft/core/registries/BuiltInRegistries#ITEM",
+      "kind": "field",
+      "uses": 2,
+      "horizon": "content"
+    },
+    {
+      "java": "net/minecraft/network/chat/MutableComponent#append",
+      "kind": "method",
+      "uses": 4,
+      "horizon": "horizon_client::game::dedicated::append (suggested)"
+    },
+    {
+      "java": "net/minecraft/network/chat/MutableComponent#withStyle",
+      "kind": "method",
+      "uses": 4,
+      "horizon": "horizon_client_core::text::Text::with_style (suggested)"
+    },
+    {
+      "java": "net/minecraft/network/codec/ByteBufCodecs#list",
+      "kind": "method",
+      "uses": 5,
+      "horizon": "horizon_protocol::item::skip::list (suggested)"
+    },
+    {
+      "java": "net/minecraft/network/codec/ByteBufCodecs#optional",
+      "kind": "method",
+      "uses": 1,
+      "horizon": "horizon_protocol::item::skip::optional (suggested)"
+    },
+    {
+      "java": "net/minecraft/server/PlayerAdvancements#award",
+      "kind": "method",
+      "uses": 1,
+      "horizon": "horizon_client::game::advancements::Game<'_>::award (suggested)"
+    },
+    {
+      "java": "net/minecraft/server/level/ServerLevel#isClientSide",
+      "kind": "method",
+      "uses": 1,
+      "horizon": "horizon_world::level::is_client_side (suggested)"
+    },
+    {
+      "java": "net/minecraft/server/level/ServerPlayer#getDisplayName",
+      "kind": "method",
+      "uses": 2,
+      "horizon": "horizon_client::lan::hub::display_name (suggested)"
+    },
+    {
+      "java": "net/minecraft/server/players/PlayerList#placeNewPlayer",
+      "kind": "method",
+      "uses": 1,
+      "horizon": "horizon_client::lan::hub::Hub::place_new_player (suggested)"
+    },
+    {
+      "java": "net/minecraft/util/Mth#floor",
+      "kind": "method",
+      "uses": 1,
+      "horizon": "horizon_client_render::gfx::occlusion::floor (suggested)"
+    },
+    {
+      "java": "net/minecraft/world/entity/Entity#stopRiding",
+      "kind": "method",
+      "uses": 1,
+      "horizon": "horizon_client::lan::guest::Guest::stop_riding (suggested)"
+    },
+    {
+      "java": "net/minecraft/world/entity/player/Player#getDisplayName",
+      "kind": "method",
+      "uses": 1,
+      "horizon": "horizon_client::lan::hub::display_name (suggested)"
+    },
+    {
+      "java": "net/minecraft/world/entity/player/Player#makeStuckInBlock",
+      "kind": "method",
+      "uses": 1,
+      "horizon": "horizon_client::motion::MotionWorld<'_, '_, '_>::make_stuck_in_block (suggested)"
+    },
+    {
+      "java": "net/minecraft/world/entity/player/Player#tick",
+      "kind": "method",
+      "uses": 2,
+      "horizon": "horizon_client::attack_strength::AttackStrength::tick (suggested)"
+    },
+    {
+      "java": "net/minecraft/world/item/Item#<init>",
+      "kind": "method",
+      "uses": 1,
+      "horizon": "content"
+    },
+    {
+      "java": "net/minecraft/world/item/Item$Properties#stacksTo",
+      "kind": "method",
+      "uses": 1,
+      "horizon": "content"
+    },
+    {
+      "java": "net/minecraft/world/item/ItemStack#shrink",
+      "kind": "method",
+      "uses": 1,
+      "horizon": "horizon_client::game::dispenser::shrink (suggested)"
+    },
+    {
+      "java": "net/minecraft/world/item/crafting/Recipe#assemble",
+      "kind": "method",
+      "uses": 1,
+      "horizon": "horizon_client::crafting::Special::assemble (suggested)"
+    },
+    {
+      "java": "net/minecraft/world/level/Level#isClientSide",
+      "kind": "method",
+      "uses": 3,
+      "horizon": "horizon_world::level::is_client_side (suggested)"
+    },
+    {
+      "java": "net/minecraft/world/level/Level#scheduleTick",
+      "kind": "method",
+      "uses": 1,
+      "horizon": "horizon_world::level::Behaviours::schedule_tick (suggested)"
+    }
+  ],
+  "unmappedCalls": [
+    {
+      "java": "com/mojang/blaze3d/platform/InputConstants#UNKNOWN",
+      "kind": "field",
+      "uses": 1
+    },
+    {
+      "java": "com/mojang/blaze3d/platform/InputConstants$Key#getValue",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "com/mojang/blaze3d/platform/InputConstants$Type#KEYBOARD",
+      "kind": "field",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/ChatFormatting#GOLD",
+      "kind": "field",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/ChatFormatting#GRAY",
+      "kind": "field",
+      "uses": 2
+    },
+    {
+      "java": "net/minecraft/ChatFormatting#GREEN",
+      "kind": "field",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/ChatFormatting#RED",
+      "kind": "field",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/ChatFormatting#UNDERLINE",
+      "kind": "field",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/ChatFormatting#YELLOW",
+      "kind": "field",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/advancements/AdvancementHolder#id",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/advancements/AdvancementProgress#isDone",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/advancements/triggers/SimpleCriterionTrigger#<init>",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/client/KeyMapping#createNameSupplier",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/client/KeyMapping$Category#register",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/client/Minecraft#execute",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/client/Minecraft#gui",
+      "kind": "field",
+      "uses": 5
+    },
+    {
+      "java": "net/minecraft/client/Minecraft#level",
+      "kind": "field",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/client/Minecraft#options",
+      "kind": "field",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/client/Options#advancedItemTooltips",
+      "kind": "field",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/client/gui/Font#substrByWidth",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/client/gui/Gui#screen",
+      "kind": "method",
+      "uses": 2
+    },
+    {
+      "java": "net/minecraft/client/gui/Gui#setScreen",
+      "kind": "method",
+      "uses": 5
+    },
+    {
+      "java": "net/minecraft/client/gui/GuiGraphicsExtractor#blit",
+      "kind": "method",
+      "uses": 3
+    },
+    {
+      "java": "net/minecraft/client/gui/GuiGraphicsExtractor#centeredText",
+      "kind": "method",
+      "uses": 2
+    },
+    {
+      "java": "net/minecraft/client/gui/GuiGraphicsExtractor#item",
+      "kind": "method",
+      "uses": 2
+    },
+    {
+      "java": "net/minecraft/client/gui/GuiGraphicsExtractor#pose",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/client/gui/GuiGraphicsExtractor#setTooltipForNextFrame",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/client/gui/GuiGraphicsExtractor#text",
+      "kind": "method",
+      "uses": 2
+    },
+    {
+      "java": "net/minecraft/client/gui/GuiGraphicsExtractor#tooltip",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/client/gui/components/Button#active",
+      "kind": "field",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/client/gui/components/Button#builder",
+      "kind": "method",
+      "uses": 2
+    },
+    {
+      "java": "net/minecraft/client/gui/components/Button#visible",
+      "kind": "field",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/client/gui/components/Button$Builder#bounds",
+      "kind": "method",
+      "uses": 2
+    },
+    {
+      "java": "net/minecraft/client/gui/components/Button$Builder#build",
+      "kind": "method",
+      "uses": 2
+    },
+    {
+      "java": "net/minecraft/client/gui/screens/ConnectScreen#connect",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/client/gui/screens/Screen#<init>",
+      "kind": "method",
+      "uses": 2
+    },
+    {
+      "java": "net/minecraft/client/gui/screens/Screen#extractMenuBackground",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/client/gui/screens/Screen#extractRenderState",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/client/gui/screens/Screen#extractTransparentBackground",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/client/gui/screens/Screen#init",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/client/gui/screens/Screen#mouseClicked",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/client/gui/screens/Screen#mouseDragged",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/client/gui/screens/Screen#mouseReleased",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/client/gui/screens/Screen#mouseScrolled",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/client/gui/screens/inventory/tooltip/ClientTextTooltip#<init>",
+      "kind": "method",
+      "uses": 2
+    },
+    {
+      "java": "net/minecraft/client/gui/screens/inventory/tooltip/DefaultTooltipPositioner#INSTANCE",
+      "kind": "field",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/client/input/MouseButtonEvent#x",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/client/input/MouseButtonEvent#y",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/client/multiplayer/ClientLevel#registryAccess",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/client/player/AbstractClientPlayer#<init>",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/client/renderer/RenderPipelines#GUI_TEXTURED",
+      "kind": "field",
+      "uses": 2
+    },
+    {
+      "java": "net/minecraft/client/renderer/entity/ThrownItemRenderer#<init>",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/commands/CommandSourceStack#getPlayerOrException",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/commands/CommandSourceStack#permissions",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/commands/CommandSourceStack#sendFailure",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/commands/CommandSourceStack#sendSuccess",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/commands/Commands#argument",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/commands/Commands#literal",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/commands/SharedSuggestionProvider#suggestResource",
+      "kind": "method",
+      "uses": 2
+    },
+    {
+      "java": "net/minecraft/commands/arguments/EntityArgument#getPlayer",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/commands/arguments/EntityArgument#getPlayers",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/commands/arguments/EntityArgument#player",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/commands/arguments/EntityArgument#players",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/commands/synchronization/ArgumentTypeInfos#bootstrap",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/commands/synchronization/SingletonArgumentInfo#contextFree",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/core/BlockPos#containing",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/core/Holder#value",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/core/HolderLookup$Provider#lookupOrThrow",
+      "kind": "method",
+      "uses": 2
+    },
+    {
+      "java": "net/minecraft/core/HolderLookup$RegistryLookup#getOrThrow",
+      "kind": "method",
+      "uses": 2
+    },
+    {
+      "java": "net/minecraft/core/NonNullList#get",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/core/NonNullList#set",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/core/NonNullList#withSize",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/core/Registry#addAlias",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/core/component/DataComponentType#builder",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/core/component/DataComponentType$Builder#build",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/core/component/DataComponentType$Builder#networkSynchronized",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/core/component/DataComponentType$Builder#persistent",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/core/component/DataComponents#PROFILE",
+      "kind": "field",
+      "uses": 2
+    },
+    {
+      "java": "net/minecraft/core/particles/ParticleTypes#BUBBLE",
+      "kind": "field",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/core/particles/ParticleTypes#PORTAL",
+      "kind": "field",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/core/registries/BuiltInRegistries#DATA_COMPONENT_TYPE",
+      "kind": "field",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/core/registries/BuiltInRegistries#ENTITY_TYPE",
+      "kind": "field",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/core/registries/BuiltInRegistries#LOOT_CONDITION_TYPE",
+      "kind": "field",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/core/registries/BuiltInRegistries#TRIGGER_TYPES",
+      "kind": "field",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/core/registries/Registries#BLOCK",
+      "kind": "field",
+      "uses": 2
+    },
+    {
+      "java": "net/minecraft/core/registries/Registries#DAMAGE_TYPE",
+      "kind": "field",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/core/registries/Registries#ENCHANTMENT",
+      "kind": "field",
+      "uses": 2
+    },
+    {
+      "java": "net/minecraft/core/registries/Registries#ENTITY_TYPE",
+      "kind": "field",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/core/registries/Registries#ITEM",
+      "kind": "field",
+      "uses": 2
+    },
+    {
+      "java": "net/minecraft/locale/Language#getInstance",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/locale/Language#getVisualOrder",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/network/FriendlyByteBuf#readIdentifier",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/network/FriendlyByteBuf#readInt",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/network/FriendlyByteBuf#readUtf",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/network/FriendlyByteBuf#writeIdentifier",
+      "kind": "method",
+      "uses": 3
+    },
+    {
+      "java": "net/minecraft/network/FriendlyByteBuf#writeInt",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/network/FriendlyByteBuf#writeUtf",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/network/RegistryFriendlyByteBuf#readBoolean",
+      "kind": "method",
+      "uses": 2
+    },
+    {
+      "java": "net/minecraft/network/RegistryFriendlyByteBuf#readIdentifier",
+      "kind": "method",
+      "uses": 2
+    },
+    {
+      "java": "net/minecraft/network/RegistryFriendlyByteBuf#readInt",
+      "kind": "method",
+      "uses": 2
+    },
+    {
+      "java": "net/minecraft/network/RegistryFriendlyByteBuf#readUtf",
+      "kind": "method",
+      "uses": 2
+    },
+    {
+      "java": "net/minecraft/network/RegistryFriendlyByteBuf#writeBoolean",
+      "kind": "method",
+      "uses": 2
+    },
+    {
+      "java": "net/minecraft/network/RegistryFriendlyByteBuf#writeIdentifier",
+      "kind": "method",
+      "uses": 2
+    },
+    {
+      "java": "net/minecraft/network/RegistryFriendlyByteBuf#writeInt",
+      "kind": "method",
+      "uses": 2
+    },
+    {
+      "java": "net/minecraft/network/RegistryFriendlyByteBuf#writeUtf",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/network/chat/Component#empty",
+      "kind": "method",
+      "uses": 2
+    },
+    {
+      "java": "net/minecraft/network/chat/Component#getContents",
+      "kind": "method",
+      "uses": 2
+    },
+    {
+      "java": "net/minecraft/network/chat/Component#getString",
+      "kind": "method",
+      "uses": 2
+    },
+    {
+      "java": "net/minecraft/network/chat/Component#getVisualOrderText",
+      "kind": "method",
+      "uses": 2
+    },
+    {
+      "java": "net/minecraft/network/chat/Component#nullToEmpty",
+      "kind": "method",
+      "uses": 5
+    },
+    {
+      "java": "net/minecraft/network/chat/Component#translatable",
+      "kind": "method",
+      "uses": 17
+    },
+    {
+      "java": "net/minecraft/network/chat/Component#translationArg",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/network/chat/FormattedText#getString",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/network/chat/MutableComponent#getString",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/network/codec/ByteBufCodecs#BOOL",
+      "kind": "field",
+      "uses": 3
+    },
+    {
+      "java": "net/minecraft/network/codec/ByteBufCodecs#STRING_UTF8",
+      "kind": "field",
+      "uses": 2
+    },
+    {
+      "java": "net/minecraft/network/codec/ByteBufCodecs#VAR_INT",
+      "kind": "field",
+      "uses": 2
+    },
+    {
+      "java": "net/minecraft/network/codec/ByteBufCodecs#idMapper",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/network/codec/ByteBufCodecs#map",
+      "kind": "method",
+      "uses": 2
+    },
+    {
+      "java": "net/minecraft/network/codec/StreamCodec#composite",
+      "kind": "method",
+      "uses": 10
+    },
+    {
+      "java": "net/minecraft/network/codec/StreamCodec#decode",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/network/codec/StreamCodec#encode",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/network/codec/StreamCodec#of",
+      "kind": "method",
+      "uses": 2
+    },
+    {
+      "java": "net/minecraft/network/codec/StreamCodec$CodecOperation#apply",
+      "kind": "method",
+      "uses": 5
+    },
+    {
+      "java": "net/minecraft/network/protocol/common/custom/CustomPacketPayload$Type#<init>",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/resources/Identifier#CODEC",
+      "kind": "field",
+      "uses": 4
+    },
+    {
+      "java": "net/minecraft/resources/Identifier#STREAM_CODEC",
+      "kind": "field",
+      "uses": 8
+    },
+    {
+      "java": "net/minecraft/resources/Identifier#equals",
+      "kind": "method",
+      "uses": 6
+    },
+    {
+      "java": "net/minecraft/resources/Identifier#fromNamespaceAndPath",
+      "kind": "method",
+      "uses": 10
+    },
+    {
+      "java": "net/minecraft/resources/Identifier#getNamespace",
+      "kind": "method",
+      "uses": 2
+    },
+    {
+      "java": "net/minecraft/resources/Identifier#getPath",
+      "kind": "method",
+      "uses": 2
+    },
+    {
+      "java": "net/minecraft/resources/Identifier#hashCode",
+      "kind": "method",
+      "uses": 2
+    },
+    {
+      "java": "net/minecraft/resources/Identifier#parse",
+      "kind": "method",
+      "uses": 2
+    },
+    {
+      "java": "net/minecraft/resources/Identifier#read",
+      "kind": "method",
+      "uses": 2
+    },
+    {
+      "java": "net/minecraft/resources/Identifier#toString",
+      "kind": "method",
+      "uses": 9
+    },
+    {
+      "java": "net/minecraft/resources/Identifier#tryParse",
+      "kind": "method",
+      "uses": 6
+    },
+    {
+      "java": "net/minecraft/resources/Identifier#withDefaultNamespace",
+      "kind": "method",
+      "uses": 2
+    },
+    {
+      "java": "net/minecraft/resources/ResourceKey#create",
+      "kind": "method",
+      "uses": 5
+    },
+    {
+      "java": "net/minecraft/resources/ResourceKey#identifier",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/server/MinecraftServer#execute",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/server/MinecraftServer#getTickCount",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/server/PlayerAdvancements#unregisterListeners",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/server/level/ServerLevel#dimension",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/server/level/ServerLevel#setBlockAndUpdate",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/server/level/ServerPlayer#connection",
+      "kind": "field",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/server/level/ServerPlayer#isSleeping",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/server/level/ServerPlayer#level",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/server/level/ServerPlayer#sendSystemMessage",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/server/network/ServerGamePacketListenerImpl#isAcceptingMessages",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/server/network/ServerLoginPacketListenerImpl#disconnect",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/server/packs/PackType#SERVER_DATA",
+      "kind": "field",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/server/packs/resources/PreparableReloadListener$SharedState#get",
+      "kind": "method",
+      "uses": 2
+    },
+    {
+      "java": "net/minecraft/server/permissions/PermissionSet#hasPermission",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/server/permissions/Permissions#COMMANDS_GAMEMASTER",
+      "kind": "field",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/tags/DamageTypeTags#BYPASSES_INVULNERABILITY",
+      "kind": "field",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/tags/FluidTags#WATER",
+      "kind": "field",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/tags/TagKey#create",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/util/ByIdMap#continuous",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/util/ByIdMap$OutOfBoundsStrategy#CLAMP",
+      "kind": "field",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/util/GsonHelper#getAsBoolean",
+      "kind": "method",
+      "uses": 4
+    },
+    {
+      "java": "net/minecraft/util/GsonHelper#getAsInt",
+      "kind": "method",
+      "uses": 2
+    },
+    {
+      "java": "net/minecraft/util/GsonHelper#getAsString",
+      "kind": "method",
+      "uses": 2
+    },
+    {
+      "java": "net/minecraft/util/RandomSource#nextDouble",
+      "kind": "method",
+      "uses": 2
+    },
+    {
+      "java": "net/minecraft/util/RandomSource#nextGaussian",
+      "kind": "method",
+      "uses": 2
+    },
+    {
+      "java": "net/minecraft/util/RandomSource#nextInt",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/InteractionResult#CONSUME",
+      "kind": "field",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/damagesource/DamageSource#<init>",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/damagesource/DamageSource#is",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/effect/MobEffects#CONDUIT_POWER",
+      "kind": "field",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/effect/MobEffects#WATER_BREATHING",
+      "kind": "field",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/entity/Entity#<init>",
+      "kind": "method",
+      "uses": 2
+    },
+    {
+      "java": "net/minecraft/world/entity/Entity#fallDistance",
+      "kind": "field",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/entity/Entity#isAlive",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/entity/Entity#isInvulnerableToBase",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/entity/Entity#isPassenger",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/entity/Entity#level",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/entity/Entity#placePortalTicket",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/entity/Entity#position",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/entity/Entity#teleportTo",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/entity/EntitySelector#NO_CREATIVE_OR_SPECTATOR",
+      "kind": "field",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/entity/EntityType$Builder#build",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/entity/EntityType$Builder#clientTrackingRange",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/entity/EntityType$Builder#of",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/entity/EntityType$Builder#sized",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/entity/EntityType$Builder#updateInterval",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/entity/LivingEntity#<init>",
+      "kind": "method",
+      "uses": 2
+    },
+    {
+      "java": "net/minecraft/world/entity/LivingEntity#canBreatheUnderwater",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/entity/LivingEntity#getFluidFallingAdjustedMovement",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/entity/LivingEntity#travelInWater",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/entity/MobCategory#MISC",
+      "kind": "field",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/entity/ai/goal/AvoidEntityGoal#<init>",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/entity/ai/goal/GoalSelector#addGoal",
+      "kind": "method",
+      "uses": 2
+    },
+    {
+      "java": "net/minecraft/world/entity/ai/goal/target/NearestAttackableTargetGoal#<init>",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/entity/monster/Creeper#registerGoals",
+      "kind": "method",
+      "uses": 2
+    },
+    {
+      "java": "net/minecraft/world/entity/monster/Monster#<init>",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/entity/player/Player#getGameProfile",
+      "kind": "method",
+      "uses": 2
+    },
+    {
+      "java": "net/minecraft/world/entity/player/Player#getItemInHand",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/entity/player/Player#getName",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/entity/player/Player#getRandom",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/entity/player/Player#isCreative",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/entity/player/Player#isInWaterOrRain",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/entity/player/Player#level",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/entity/projectile/throwableitemprojectile/ThrowableItemProjectile#<init>",
+      "kind": "method",
+      "uses": 2
+    },
+    {
+      "java": "net/minecraft/world/entity/projectile/throwableitemprojectile/ThrowableItemProjectile#onHit",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/entity/projectile/throwableitemprojectile/ThrowableItemProjectile#teleport",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/entity/projectile/throwableitemprojectile/ThrowableItemProjectile#tick",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/inventory/MenuType#GENERIC_3x3",
+      "kind": "field",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/inventory/MenuType#GENERIC_9x1",
+      "kind": "field",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/inventory/MenuType#GENERIC_9x2",
+      "kind": "field",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/inventory/MenuType#GENERIC_9x3",
+      "kind": "field",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/inventory/MenuType#GENERIC_9x4",
+      "kind": "field",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/inventory/MenuType#GENERIC_9x5",
+      "kind": "field",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/inventory/MenuType#GENERIC_9x6",
+      "kind": "field",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/item/BlockItem#<init>",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/item/CreativeModeTabs#TOOLS_AND_UTILITIES",
+      "kind": "field",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/item/Item#builtInRegistryHolder",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/item/Item#getDefaultInstance",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/item/Item$Properties#<init>",
+      "kind": "method",
+      "uses": 2
+    },
+    {
+      "java": "net/minecraft/world/item/Item$Properties#rarity",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/item/Item$Properties#setId",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/item/ItemStack#<init>",
+      "kind": "method",
+      "uses": 2
+    },
+    {
+      "java": "net/minecraft/world/item/ItemStack#EMPTY",
+      "kind": "field",
+      "uses": 2
+    },
+    {
+      "java": "net/minecraft/world/item/ItemStack#OPTIONAL_STREAM_CODEC",
+      "kind": "field",
+      "uses": 2
+    },
+    {
+      "java": "net/minecraft/world/item/ItemStack#get",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/item/ItemStack#getItem",
+      "kind": "method",
+      "uses": 2
+    },
+    {
+      "java": "net/minecraft/world/item/ItemStack#has",
+      "kind": "method",
+      "uses": 3
+    },
+    {
+      "java": "net/minecraft/world/item/ItemStack#set",
+      "kind": "method",
+      "uses": 2
+    },
+    {
+      "java": "net/minecraft/world/item/ItemStackTemplate#<init>",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/item/Items#AIR",
+      "kind": "field",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/item/Items#ENCHANTED_BOOK",
+      "kind": "field",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/item/Items#ENDER_PEARL",
+      "kind": "field",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/item/Items#PLAYER_HEAD",
+      "kind": "field",
+      "uses": 2
+    },
+    {
+      "java": "net/minecraft/world/item/Rarity#RARE",
+      "kind": "field",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/item/component/ResolvableProfile#createResolved",
+      "kind": "method",
+      "uses": 2
+    },
+    {
+      "java": "net/minecraft/world/item/crafting/CraftingInput#of",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/item/crafting/Ingredient#items",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/item/crafting/PlacementInfo#ingredients",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/item/crafting/Recipe#placementInfo",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/item/crafting/ShapedRecipe#getWidth",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/level/Level#addParticle",
+      "kind": "method",
+      "uses": 2
+    },
+    {
+      "java": "net/minecraft/world/level/Level#dimension",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/level/block/Block#defaultBlockState",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/level/block/Blocks#AIR",
+      "kind": "field",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/level/block/WebBlock#<init>",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/level/block/WebBlock#entityInside",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/level/block/WebBlock#onPlace",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/level/block/entity/ConduitBlockEntity#applyEffects",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/level/block/state/BlockBehaviour$Properties#forceSolidOn",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/level/block/state/BlockBehaviour$Properties#mapColor",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/level/block/state/BlockBehaviour$Properties#noCollision",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/level/block/state/BlockBehaviour$Properties#of",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/level/block/state/BlockBehaviour$Properties#requiresCorrectToolForDrops",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/level/block/state/BlockBehaviour$Properties#setId",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/level/block/state/BlockBehaviour$Properties#strength",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/level/material/MapColor#WOOL",
+      "kind": "field",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/level/portal/TeleportTransition#newLevel",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/level/storage/ValueInput#childOrEmpty",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/level/storage/ValueInput#childrenList",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/level/storage/ValueInput#getBooleanOr",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/level/storage/ValueInput#getString",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/level/storage/ValueInput#getStringOr",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/level/storage/ValueInput#read",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/level/storage/ValueInput$ValueInputList#iterator",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/level/storage/ValueOutput#childrenList",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/level/storage/ValueOutput#putBoolean",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/level/storage/ValueOutput#putString",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/level/storage/ValueOutput$ValueOutputList#addChild",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/level/storage/loot/LootContext#getOptional",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/level/storage/loot/LootPool$Builder#<init>",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/level/storage/loot/LootPool$Builder#add",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/level/storage/loot/LootPool$Builder#setRolls",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/level/storage/loot/LootTable$Builder#withPool",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/level/storage/loot/entries/EmptyLootItem#emptyItem",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/level/storage/loot/entries/LootItem#lootTableItem",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/level/storage/loot/entries/UniformContainerBase$Builder#apply",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/level/storage/loot/entries/UniformContainerBase$Builder#setWeight",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/level/storage/loot/functions/SetEnchantmentsFunction$Builder#<init>",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/level/storage/loot/functions/SetEnchantmentsFunction$Builder#withEnchantment",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/level/storage/loot/parameters/LootContextParams#THIS_ENTITY",
+      "kind": "field",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/level/storage/loot/predicates/LootItemCondition#CODEC",
+      "kind": "field",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/level/storage/loot/providers/number/ints/ContextIntProviders#exactly",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/phys/Vec3#<init>",
+      "kind": "method",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/phys/Vec3#x",
+      "kind": "field",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/phys/Vec3#y",
+      "kind": "field",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/phys/Vec3#z",
+      "kind": "field",
+      "uses": 1
+    },
+    {
+      "java": "net/minecraft/world/phys/shapes/Shapes#empty",
+      "kind": "method",
+      "uses": 1
+    }
+  ],
+  "warnings": []
+}

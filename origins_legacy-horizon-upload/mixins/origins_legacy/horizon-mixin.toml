@@ -1,0 +1,844 @@
+[mod]
+id = "origins_legacy"
+version = "1.12.20+26.3"
+priority = 100
+
+# The raw targets below are exact functions of one Horizon commit, so the bundle is pinned to it: the Nightly of
+# 2026-11-13 (9f42064), which is the version this build plays. Replace it with the commit of the Nightly you build on.
+[compatibility]
+horizon_revision = "9f42064c11efe7ef3e5ed2baad7ddc2a3b36eea0"
+
+[[module]]
+id = "runtime"
+file = "crates/horizon-client/src/game.rs"
+name = "port_origins_legacy"
+source = "runtime.rs"
+
+[[module]]
+id = "game_side"
+file = "crates/horizon-client/src/game.rs"
+name = "port_origins_legacy_game"
+source = "game_side.rs"
+
+# The two original GUI screens: drawing, hit tests and scroll state for a native mod screen.
+[[module]]
+id = "gui_client"
+file = "crates/horizon-client/src/game.rs"
+name = "port_origins_legacy_gui"
+source = "gui_client.rs"
+
+# The origins table and the rules, in horizon-core so every crate a hook lives in can read them
+# (Classic Farlands shares its settings the same way).
+[[module]]
+id = "core"
+file = "crates/horizon-core/src/noise/mod.rs"
+name = "port_origins_legacy_core"
+source = "origins_core.rs"
+visibility = "pub"
+
+[[injection]]
+id = "list"
+kind = "HEAD"
+target = "horizon_client::game::native_hooks::Game<'_>::native_mods"
+helper = "list.rs"
+bindings = [
+  { name = "mods", ty = "&mut Vec<crate::game::native_hooks::NativeMod>", value = "&mut *mods" },
+]
+
+# ---- Origins core: who has which origin, the /origin commands, and the powers that map onto hooks ----
+
+[[injection]]
+id = "register_commands"
+hook = "register_commands"
+hook_version = 1
+kind = "HEAD"
+helper = "register_commands.rs"
+bindings = [
+  { name = "commands", ty = "&mut Vec<horizon_client::mod_api::NativeCommand>", value = "&mut *commands" },
+]
+
+[[injection]]
+id = "perform_command"
+hook = "perform_command"
+hook_version = 1
+kind = "HEAD"
+helper = "perform_command.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+  { name = "player", ty = "&horizon_client::mod_api::NativeServerPlayer", value = "player" },
+  { name = "command", ty = "&str", value = "command" },
+  { name = "ran", ty = "&mut bool", value = "&mut *ran" },
+]
+
+[[injection]]
+id = "player_tick"
+hook = "player_tick"
+hook_version = 1
+kind = "HEAD"
+helper = "player_tick.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+]
+
+[[injection]]
+id = "breathe"
+hook = "living_breathe"
+hook_version = 1
+kind = "HEAD"
+helper = "breathe.rs"
+bindings = [
+  { name = "entity", ty = "u32", value = "entity" },
+  { name = "kind", ty = "&str", value = "kind" },
+  { name = "can_breathe", ty = "&mut bool", value = "&mut *can_breathe" },
+]
+
+[[injection]]
+id = "incoming_damage"
+hook = "living_incoming_damage"
+hook_version = 1
+kind = "HEAD"
+helper = "incoming_damage.rs"
+bindings = [
+  { name = "entity", ty = "i32", value = "entity" },
+  { name = "causing", ty = "i32", value = "causing" },
+  { name = "kind", ty = "&str", value = "kind" },
+  { name = "damage_type", ty = "&str", value = "damage_type" },
+  { name = "amount", ty = "&mut f32", value = "&mut *amount" },
+  { name = "canceled", ty = "&mut bool", value = "&mut *canceled" },
+]
+
+# Blazeborn's `damage_from_snowballs`: a snowball on a player does no damage, so the hit never reaches
+# `incoming_damage` (the engine's own snowball branch handles only a mob victim). Add the 3 at the hit
+# itself, for a host victim and a guest victim alike (the guest hit path calls this as the guest).
+[[injection]]
+id = "snowball"
+kind = "HEAD"
+target = "horizon_client::game::creatures::Game<'_>::projectile_hit"
+helper = "snowball.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+  { name = "p", ty = "&horizon_client::projectiles::Projectile", value = "p" },
+  { name = "hit", ty = "horizon_client::projectiles::Hit", value = "hit" },
+]
+
+[[injection]]
+id = "key"
+kind = "HEAD"
+target = "horizon_client::game::native_hooks::Game<'_>::native_key"
+helper = "key.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+  { name = "key", ty = "&str", value = "key" },
+  { name = "pressed", ty = "bool", value = "pressed" },
+]
+
+[[injection]]
+id = "tick"
+kind = "HEAD"
+target = "horizon_client::game::native_hooks::Game<'_>::native_tick"
+helper = "tick.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+]
+
+[[injection]]
+id = "settings"
+kind = "HEAD"
+target = "horizon_client::game::native_hooks::Game<'_>::native_settings"
+helper = "settings.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+  { name = "mod_id", ty = "&str", value = "mod_id" },
+  { name = "buttons", ty = "&mut Vec<String>", value = "&mut *buttons" },
+]
+
+[[injection]]
+id = "click"
+kind = "HEAD"
+target = "horizon_client::game::native_hooks::Game<'_>::native_settings_click"
+helper = "click.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+  { name = "mod_id", ty = "&str", value = "mod_id" },
+  { name = "button", ty = "usize", value = "button" },
+]
+
+# Off: @Inject(RETURN) on ArgumentTypeInfos.bootstrap (ArgumentTypesMixin.registerApoliArgumentTypes)
+#   No Horizon function mapped for ArgumentTypeInfos.bootstrap (run `match`, or map it in a --mappings file).
+# [[injection]]
+# id = "argument-types-mixin-register-apoli-argument-types"
+# kind = "RETURN"
+# target = "TODO"
+
+# Off: @WrapOperation(INVOKE) on ConduitBlockEntity.applyEffects (ConduitOnLandMixin.allowConduitPowerOnLand)
+#   No Horizon function mapped for ConduitBlockEntity.applyEffects (run `match`, or map it in a --mappings file).
+# [[injection]]
+# id = "conduit-on-land-mixin-allow-conduit-power-on-land"
+# kind = "WRAP_OPERATION"
+# target = "TODO"
+
+# Off: @WrapOperation(INVOKE) on LivingEntity.travelInWater (LikeWaterMixin.method_26317Proxy)
+#   No Horizon function mapped for LivingEntity.travelInWater (run `match`, or map it in a --mappings file).
+# [[injection]]
+# id = "like-water-mixin-method-26317-proxy"
+# kind = "WRAP_OPERATION"
+# target = "TODO"
+
+# Off: @Inject(TAIL) on PlayerList.placeNewPlayer (LoginMixin.openOriginsGui)
+#   `horizon_client::lan::hub::Hub::place_new_player` has a closure in its body: horizon-mixins doesn't rewrite such bodies with RETURN. A HEAD hook on it, or a RETURN on a function it calls, may work instead.
+# [[injection]]
+# id = "login-mixin-open-origins-gui"
+# kind = "RETURN"
+# target = "horizon_client::lan::hub::Hub::place_new_player"
+
+[[injection]]
+id = "no-cobweb-slowdown-mixin-slow-movement"
+kind = "HEAD"
+target = "horizon_client::motion::MotionWorld<'_,'_,'_>::make_stuck_in_block"
+cancellable = true
+helper = "no-cobweb-slowdown-mixin-slow-movement.rs"
+bindings = [
+  { name = "this", ty = "&mut MotionWorld<'_, '_, '_>", value = "&mut *self" },
+  { name = "multiplier", ty = "&Vec3", value = "&multiplier" },
+]
+
+# Off: @Inject(INVOKE) on PlayerAdvancements.award (OriginUpgradeMixin.checkOriginUpgrade)
+#   `horizon_client::game::advancements::Game<'_>::award` has a closure in its body: horizon-mixins doesn't rewrite such bodies with BEFORE_CALL. A HEAD hook on it, or a BEFORE_CALL on a function it calls, may work instead.
+# [[injection]]
+# id = "origin-upgrade-mixin-check-origin-upgrade"
+# kind = "BEFORE_CALL"
+# target = "horizon_client::game::advancements::Game<'_>::award"
+
+# Off: @Inject(TAIL) on Creeper.registerGoals (ScareCreepersMixin.addGoals)
+#   No Horizon function mapped for Creeper.registerGoals (run `match`, or map it in a --mappings file).
+# [[injection]]
+# id = "scare-creepers-mixin-add-goals"
+# kind = "RETURN"
+# target = "TODO"
+
+# Off: @ModifyArg(INVOKE) on Creeper.registerGoals (ScareCreepersMixin.redirectTargetGoal)
+#   No Horizon function mapped for Creeper.registerGoals (run `match`, or map it in a --mappings file).
+# [[injection]]
+# id = "scare-creepers-mixin-redirect-target-goal"
+# kind = "MODIFY_ARG"
+# target = "TODO"
+
+# Off: @Inject(HEAD) on Entity.isInvulnerableToBase (SelectionInvulnerabilityMixin.makeOriginInvulnerable)
+#   No Horizon function mapped for Entity.isInvulnerableToBase (run `match`, or map it in a --mappings file).
+# [[injection]]
+# id = "selection-invulnerability-mixin-make-origin-invulnerable"
+# kind = "HEAD"
+# target = "TODO"
+
+# Off: @Inject(HEAD) on ConnectScreen.connect (ServerCheckMixin.resetServerOriginsState)
+#   No Horizon function mapped for ConnectScreen.connect (run `match`, or map it in a --mappings file).
+# [[injection]]
+# id = "server-check-mixin-reset-server-origins-state"
+# kind = "HEAD"
+# target = "TODO"
+
+# Off: @Inject(HEAD) on LivingEntity.canBreatheUnderwater (CanBreatheInWater.doWaterBreathing)
+#   No Horizon function mapped for LivingEntity.canBreatheUnderwater (run `match`, or map it in a --mappings file).
+# [[injection]]
+# id = "can-breathe-in-water-do-water-breathing"
+# kind = "HEAD"
+# target = "TODO"
+
+# Off: superseded by the `breathe` hook (`living_breathe`), which turns the air logic round for Merling. This
+# one was generated against `AttackStrength::tick` (the attack cooldown), a guess for Player.tick that does
+# not hold: it ran a do-nothing helper every tick. What it did not do is the `no_water_for_gills` damage
+# source and the bubble particles (the air runs out on land and vanilla drowning damage hurts instead).
+# [[injection]]
+# id = "update-air-tick"
+# kind = "RETURN"
+# target = "horizon_client::attack_strength::AttackStrength::tick"
+
+# Off: MODIFY_EXPRESSION_VALUE needs the exact Rust expression in `horizon_client::attack_strength::AttackStrength::tick`: fill in `selector`/`variable`.
+# [[injection]]
+# id = "update-air-is-submerged-in-proxy"
+# kind = "MODIFY_EXPRESSION_VALUE"
+# target = "horizon_client::attack_strength::AttackStrength::tick"
+# selector = "TODO"
+# require = 1
+# ordinal = 0
+# helper = "update-air-is-submerged-in-proxy.rs"
+
+[[injection]]
+id = "water-visibility-mixin-get-underwater-visibility"
+kind = "HEAD"
+target = "horizon_client_render::fog::FogState::water_vision"
+cancellable = true
+helper = "water-visibility-mixin-get-underwater-visibility.rs"
+bindings = [
+  { name = "this", ty = "&FogState", value = "&*self" },
+  { name = "eye_in_water", ty = "bool", value = "eye_in_water" },
+]
+
+# ---- Item rules and potions (part 5) ------------------------------------------------------------
+# damage_from_potions (Enderian), carnivore (Arachnid), vegetarian (Avian), no_shield (Shulk).
+
+[[injection]]
+id = "item_finished"
+hook = "living_entity_use_item_finish"
+hook_version = 1
+kind = "HEAD"
+helper = "item_finished.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+  { name = "stack", ty = "&ItemStack", value = "stack" },
+]
+
+[[injection]]
+id = "can_eat"
+hook = "can_eat"
+hook_version = 1
+kind = "HEAD"
+helper = "can_eat.rs"
+bindings = [
+  { name = "game", ty = "&crate::game::Game<'_>", value = "&*self" },
+  { name = "stack", ty = "&ItemStack", value = "stack" },
+  { name = "can_eat", ty = "&mut bool", value = "&mut *can_eat" },
+]
+
+[[injection]]
+id = "use_start"
+hook = "living_entity_use_item_start"
+hook_version = 1
+kind = "HEAD"
+helper = "use_start.rs"
+bindings = [
+  { name = "game", ty = "&crate::game::Game<'_>", value = "&*self" },
+  { name = "entity", ty = "Option<i32>", value = "entity" },
+  { name = "stack", ty = "&ItemStack", value = "stack" },
+  { name = "canceled", ty = "&mut bool", value = "&mut *canceled" },
+]
+
+# ---- Hooks of API 384 to 393 (Horizon commit 8a1e413: API 415) ----
+
+[[injection]]
+id = "can_sleep"
+hook = "can_player_sleep"
+hook_version = 1
+kind = "HEAD"
+helper = "can_sleep.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+  { name = "player", ty = "u128", value = "player" },
+  { name = "pos", ty = "[i32; 3]", value = "pos" },
+  { name = "problem", ty = "&mut Option<String>", value = "&mut *problem" },
+]
+
+[[injection]]
+id = "incoming_damage_v2"
+hook = "living_incoming_damage_v2"
+hook_version = 1
+kind = "HEAD"
+helper = "incoming_damage_v2.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+  { name = "causing", ty = "i32", value = "causing" },
+  { name = "amount", ty = "&mut f32", value = "&mut *amount" },
+]
+
+# ---- Elytrian's `aerial_combatant` (API 222): who is fall flying --------------------------------
+
+[[injection]]
+id = "toggle_glide"
+hook = "entity_toggle_glide"
+hook_version = 1
+kind = "HEAD"
+helper = "toggle_glide.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+  { name = "player", ty = "u128", value = "player" },
+  { name = "gliding", ty = "bool", value = "gliding" },
+]
+
+# ---- The selection menu (API 10): clicks and closing of the chest menu `/origin gui` opens ----
+
+[[injection]]
+id = "menu_clicked"
+hook = "menu_clicked"
+hook_version = 1
+kind = "HEAD"
+helper = "menu_clicked.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+  { name = "uuid", ty = "u128", value = "uuid" },
+  { name = "window", ty = "i32", value = "window" },
+  { name = "slot", ty = "i32", value = "slot" },
+]
+
+# ---- The shulker inventory as a screen (guests): a menu with input slots closes -----------------------
+# Not a named hook in the catalog, so it names the function, as `list` does for `native_mods`.
+
+[[injection]]
+id = "menu_input_closed"
+kind = "HEAD"
+target = "horizon_client::game::native_hooks::Game<'_>::native_menu_input_closed"
+helper = "menu_input_closed.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+  { name = "uuid", ty = "u128", value = "uuid" },
+  { name = "window", ty = "i32", value = "window" },
+  { name = "slots", ty = "&mut Vec<Option<ItemStack>>", value = "&mut *slots" },
+]
+
+[[injection]]
+id = "menu_closed"
+hook = "menu_closed"
+hook_version = 1
+kind = "HEAD"
+helper = "menu_closed.rs"
+bindings = [
+  { name = "uuid", ty = "u128", value = "uuid" },
+  { name = "window", ty = "i32", value = "window" },
+]
+
+# ---- Part 10: custom hooks, for the window's own player (single player, or the host of a world) ----
+# Server commands and menus reach the guests of a hosted world only, so these attach to the client's command
+# hook, and to functions that have no hook (raw targets of this Horizon commit).
+
+[[injection]]
+id = "client_command"
+hook = "command"
+hook_version = 1
+kind = "HEAD"
+helper = "client_command.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+  { name = "command", ty = "&str", value = "command" },
+  { name = "ran", ty = "&mut bool", value = "&mut *ran" },
+]
+
+[[injection]]
+id = "client_commands"
+hook = "commands"
+hook_version = 1
+kind = "HEAD"
+helper = "client_commands.rs"
+bindings = [
+  { name = "commands", ty = "&mut Vec<&'static str>", value = "&mut *commands" },
+]
+
+# `native_break_speed` (NeoForge's PlayerEvent.BreakSpeed) is in the code but not in the hook catalog.
+[[injection]]
+id = "break_speed"
+kind = "HEAD"
+target = "horizon_client::game::native_hooks::Game<'_>::native_break_speed"
+helper = "break_speed.rs"
+bindings = [
+  { name = "game", ty = "&crate::game::Game<'_>", value = "&*self" },
+  { name = "pos", ty = "[i32; 3]", value = "pos" },
+  { name = "state", ty = "horizon_world::registry::BlockStateId", value = "state" },
+  { name = "original", ty = "f32", value = "original" },
+  { name = "speed", ty = "&mut f32", value = "&mut *speed" },
+]
+
+# ---- Eggs (part 12) -----------------------------------------------------------------------------
+# lay_eggs (Avian): origins:action_on_wake_up.
+
+[[injection]]
+id = "bed_leave"
+hook = "player_bed_leave"
+hook_version = 1
+kind = "HEAD"
+helper = "bed_leave.rs"
+bindings = [
+  { name = "game", ty = "&crate::game::Game<'_>", value = "&*self" },
+  { name = "player", ty = "u128", value = "player" },
+]
+
+# ---- Hunger (part 12) ---------------------------------------------------------------------------
+# more_exhaustion (Shulk): origins:modify_exhaustion, as extra food lost.
+
+[[injection]]
+id = "food_level_changed"
+hook = "food_level_changed"
+hook_version = 1
+kind = "HEAD"
+helper = "food_level_changed.rs"
+bindings = [
+  { name = "game", ty = "&crate::game::Game<'_>", value = "&*self" },
+  { name = "player", ty = "u128", value = "player" },
+  { name = "from", ty = "i32", value = "from" },
+  { name = "to", ty = "&mut i32", value = "&mut *to" },
+]
+
+# ---- Sprint jump and launch (part 12) -----------------------------------------------------------
+# sprint_jump (Feline): player_sprint remembers who sprints, player_jump pushes them. launch_into_air (Elytrian) is the
+# primary key (key.rs).
+
+# ---- Blazeborn's `nether_spawn`: a respawn, and a bed or anchor that is kept -----------------------
+
+[[injection]]
+id = "respawned"
+hook = "player_respawned"
+hook_version = 1
+kind = "HEAD"
+helper = "respawned.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+  { name = "player", ty = "u128", value = "player" },
+  { name = "name", ty = "&str", value = "name" },
+]
+
+[[injection]]
+id = "spawn_point_set"
+hook = "player_spawn_point_set"
+hook_version = 1
+kind = "HEAD"
+helper = "spawn_point_set.rs"
+bindings = [
+  { name = "player", ty = "u128", value = "player" },
+  { name = "cause", ty = "&str", value = "cause" },
+]
+
+[[injection]]
+id = "sprint"
+hook = "player_sprint"
+hook_version = 1
+kind = "HEAD"
+helper = "sprint.rs"
+bindings = [
+  { name = "player", ty = "u128", value = "player" },
+  { name = "sprinting", ty = "bool", value = "sprinting" },
+]
+
+[[injection]]
+id = "jump"
+hook = "player_jump"
+hook_version = 1
+kind = "HEAD"
+helper = "jump.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+  { name = "player", ty = "u128", value = "player" },
+]
+
+# ---- Part 14: custom hooks (raw targets of commit 8a1e413) and one more hook of the catalog ----
+
+# Whose dig is it? Noted at the start of the two functions that work a dig out, read by `correct_for_drops`.
+[[injection]]
+id = "digger_scope_break"
+kind = "HEAD"
+target = "horizon_client::game::Game<'_>::break_block_as_player"
+helper = "digger_scope_break.rs"
+bindings = [
+  { name = "game", ty = "&crate::game::Game<'_>", value = "&*self" },
+]
+
+[[injection]]
+id = "digger_scope_progress"
+kind = "HEAD"
+target = "horizon_client::game::hand::Game<'_>::destroy_progress"
+helper = "digger_scope_progress.rs"
+bindings = [
+  { name = "game", ty = "&crate::game::Game<'_>", value = "&*self" },
+]
+
+[[injection]]
+id = "correct_for_drops"
+kind = "HEAD"
+target = "horizon_items::items::Items::correct_for_drops"
+cancellable = true
+helper = "correct_for_drops.rs"
+bindings = [
+  { name = "held", ty = "Option<&ItemStack>", value = "held" },
+  { name = "block", ty = "&str", value = "block" },
+]
+
+[[injection]]
+id = "equip"
+hook = "on_equip"
+hook_version = 1
+kind = "HEAD"
+helper = "equip.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+  { name = "slot", ty = "&str", value = "slot" },
+  { name = "new", ty = "Option<&ItemStack>", value = "new" },
+]
+
+# ---- Pearl, and sprint jump for the window's own player (part 17) ---------------------------------------------------
+# throw_ender_pearl (Enderian): the primary ability key (key.rs, on_primary_key). The module below throws the
+# pearl itself, with Horizon's own projectile code and no item used, so no Horizon patch is needed.
+
+[[module]]
+id = "pearl"
+file = "crates/horizon-client/src/game.rs"
+name = "port_origins_legacy_pearl"
+source = "pearl.rs"
+
+# The guest hit path sends the health change but no damage-event packet; name the ender pearl as the cause.
+[[injection]]
+id = "pearl_damage_event"
+kind = "HEAD"
+target = "horizon_client::game::creatures::Game<'_>::guest_projectile_hit"
+helper = "pearl_event.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+  { name = "conn", ty = "u32", value = "conn" },
+  { name = "p", ty = "&horizon_client::projectiles::Projectile", value = "p" },
+  { name = "hit", ty = "horizon_client::projectiles::Hit", value = "hit" },
+]
+
+# sprint_jump (Feline) for the owner of a single player world and the host: a raw hook on the player's jump strength,
+# which jumps use as their vertical velocity, so scaling it multiplies the jump's real height. `jump_from_ground`
+# itself cannot be hooked: its body uses `?`, which horizon-mixins refuses to rewrite. Guests keep the server hooks
+# `player_sprint` and `player_jump`. A raw target is exact to the pinned commit (horizon_revision above): check the
+# path on a Horizon that is not 8a1e413.
+[[injection]]
+id = "jump_motion"
+kind = "HEAD"
+target = "horizon_client_lib::motion::<MotionWorld<'_,'_,'_> as LivingMotionWorld>::jump_strength"
+cancellable = true
+helper = "jump_motion.rs"
+bindings = [
+  { name = "this", ty = "&mut MotionWorld<'_, '_, '_>", value = "&mut *self" },
+]
+
+# ---- Part 19: Elytrian `elytra` (a raw target of commit 8a1e413) ----
+[[injection]]
+id = "glider_worn"
+kind = "HEAD"
+target = "horizon_client::game::held_items::Game<'_>::glider_worn"
+cancellable = true
+helper = "glider_worn.rs"
+bindings = [
+  { name = "game", ty = "&crate::game::Game<'_>", value = "&*self" },
+]
+
+# ---- Part 20: Avian `like_air` (a raw target of commit 8a1e413) ----
+[[injection]]
+id = "like_air"
+kind = "HEAD"
+target = "horizon_client_lib::motion::<MotionWorld<'_,'_,'_> as LivingAirWorld>::flying_speed"
+cancellable = true
+helper = "flying_speed.rs"
+bindings = [
+  { name = "this", ty = "&mut MotionWorld<'_, '_, '_>", value = "&mut *self" },
+]
+
+# ---- Part 24: Arachnid ----
+
+# `climbing`: a raw target of commit 8a1e413.
+[[injection]]
+id = "climbable"
+kind = "HEAD"
+target = "horizon_client::motion::MotionWorld<'_,'_,'_>::climbable"
+cancellable = true
+helper = "climbable.rs"
+bindings = [
+  { name = "this", ty = "&mut MotionWorld<'_, '_, '_>", value = "&mut *self" },
+]
+
+# `arthropod`: the blow, before its damage.
+[[injection]]
+id = "attack_entity"
+hook = "attack_entity"
+hook_version = 1
+kind = "HEAD"
+helper = "attack_entity.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+  { name = "entity", ty = "i32", value = "entity" },
+  { name = "kind", ty = "&str", value = "kind" },
+]
+
+# ---- Part 26: Merling ----
+
+# `conduit_power_on_land`: a raw target of commit 8a1e413, patched at its head (a RETURN hook can no longer only
+# observe: it must modify a `$value`, and this one only adds an effect alongside the vanilla loop's own).
+[[injection]]
+id = "conduit_on_land"
+kind = "HEAD"
+target = "horizon_client::game::block_entity_anims::Game<'_>::conduit_apply_effects"
+helper = "conduit_on_land.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+  { name = "pos", ty = "[i32; 3]", value = "pos" },
+  { name = "frames", ty = "usize", value = "frames" },
+]
+
+# `like_water`: a raw target of commit 8a1e413, a trait method like `like_air`'s `flying_speed`.
+[[injection]]
+id = "gravity_attribute"
+kind = "HEAD"
+target = "horizon_client_lib::motion::<MotionWorld<'_,'_,'_> as LivingMotionWorld>::gravity_attribute"
+cancellable = true
+helper = "gravity_attribute.rs"
+bindings = [
+  { name = "this", ty = "&mut MotionWorld<'_, '_, '_>", value = "&mut *self" },
+]
+
+# ---- Part 28: Feline (raw targets of commit 8a1e413) ----
+
+# `scare_creepers`: a goal for creepers that keeps them away from a marked player.
+[[injection]]
+id = "creeper_scare"
+kind = "HEAD"
+target = "horizon_client::mobs::hostile::register"
+helper = "creeper_scare.rs"
+bindings = [
+  { name = "m", ty = "&mut Mob", value = "&mut *m" },
+]
+
+# `velvet_paws`: no vibration from a marked player's movement.
+[[injection]]
+id = "velvet_paws"
+kind = "HEAD"
+target = "horizon_client::game::sculk::Game<'_>::entity_motion_events"
+cancellable = true
+helper = "velvet_paws.rs"
+bindings = [
+  { name = "who", ty = "Who", value = "who" },
+  { name = "at", ty = "[f64; 3]", value = "at" },
+]
+
+# ---- Part 30: the last three Phantom powers (raw targets of the pinned 9f42064) ----
+
+# `translucent`: RETURN on the ABGR body tint of every mob; the helper only changes the local player model's
+# alpha when their origin has the power.
+[[injection]]
+id = "translucent"
+kind = "RETURN"
+target = "horizon_client::mobs::render::body_color"
+helper = "translucent.rs"
+bindings = [
+  { name = "value", ty = "u32", value = "$value" },
+  { name = "m", ty = "&crate::mobs::Mob", value = "m" },
+]
+
+# `phasing`: a phantomized Phantom's block/entity collision queries report clear, except at obsidian and bedrock.
+[[injection]]
+id = "phasing"
+kind = "HEAD"
+target = "horizon_client::motion::MotionWorld<'_,'_,'_>::no_player_collision"
+cancellable = true
+helper = "phasing.rs"
+bindings = [
+  { name = "this", ty = "&mut MotionWorld<'_, '_, '_>", value = "&mut *self" },
+  { name = "bounds", ty = "Aabb", value = "bounds" },
+]
+
+# The wall a player actually walks through is resolved by `EntityMoveWorld::collide`, not by
+# `no_player_collision` (which only edge back-off calls). Same gate, same unphasable check, but the
+# returned vector is the move itself: horizontal while walking, vertical too only while sneaking.
+[[injection]]
+id = "phasing_collide"
+kind = "HEAD"
+target = "horizon_client_lib::motion::<MotionWorld<'_,'_,'_> as EntityMoveWorld>::collide"
+cancellable = true
+helper = "phasing_collide.rs"
+bindings = [
+  { name = "this", ty = "&mut MotionWorld<'_, '_, '_>", value = "&mut *self" },
+  { name = "movement", ty = "Vec3", value = "movement" },
+]
+
+# The integrated server re-checks every move the client reports and teleports a player back at a wall. Apply the
+# same gate there: without it the client walks through stone and the server immediately undoes the move.
+[[injection]]
+id = "phasing_server"
+kind = "HEAD"
+target = "horizon_client::lan::hub::Hub::collide"
+cancellable = true
+helper = "phasing_server.rs"
+bindings = [
+  { name = "this", ty = "&Hub", value = "&*self" },
+  { name = "i", ty = "usize", value = "i" },
+  { name = "to", ty = "[f64; 3]", value = "to" },
+  { name = "ctx", ty = "&TickCtx", value = "ctx" },
+]
+
+# Once inside a wall, LocalPlayer.aiStep nudges the player back towards free space. A phasing Phantom must not
+# receive that nudge; otherwise it cancels the move the two collide hooks just accepted. A HEAD hook is used
+# because RETURN cannot rewrite this function: it has a nested closure.
+[[injection]]
+id = "phasing_nudge"
+kind = "HEAD"
+target = "horizon_client::game::closest_space_nudge"
+cancellable = true
+helper = "phasing_nudge.rs"
+
+# ---- The two original GUI screens: a native mod screen drawn through the screen hooks ----
+# `native_mod_screen_open` only works on the window, so the open/close is queued from ticks and commands; the
+# hooks below draw and take input while that screen is up. Every mod screen reports id `mod`, so each helper
+# checks `native_mod_screen()` is `origins_legacy` before touching anything.
+
+[[injection]]
+id = "screen_render_post"
+hook = "screen_render_post"
+hook_version = 1
+kind = "HEAD"
+helper = "screen_render.rs"
+bindings = [
+  { name = "game", ty = "&crate::game::Game<'_>", value = "&*self" },
+  { name = "batch", ty = "&mut horizon_client::hud::HudBatch", value = "batch" },
+  { name = "screen", ty = "&horizon_client::mod_api::NativeScreenView<'_>", value = "screen" },
+]
+
+[[injection]]
+id = "screen_mouse_button_pressed_pre"
+hook = "screen_mouse_button_pressed_pre"
+hook_version = 1
+kind = "HEAD"
+helper = "screen_press.rs"
+bindings = [
+  { name = "game", ty = "&crate::game::Game<'_>", value = "&*self" },
+  { name = "screen", ty = "&horizon_client::mod_api::NativeScreenView<'_>", value = "screen" },
+  { name = "button", ty = "i32", value = "button" },
+  { name = "canceled", ty = "&mut bool", value = "&mut *canceled" },
+]
+
+[[injection]]
+id = "screen_mouse_button_released_pre"
+hook = "screen_mouse_button_released_pre"
+hook_version = 1
+kind = "HEAD"
+helper = "screen_release.rs"
+bindings = [
+  { name = "game", ty = "&crate::game::Game<'_>", value = "&*self" },
+  { name = "screen", ty = "&horizon_client::mod_api::NativeScreenView<'_>", value = "screen" },
+  { name = "canceled", ty = "&mut bool", value = "&mut *canceled" },
+]
+
+[[injection]]
+id = "screen_mouse_dragged_pre"
+hook = "screen_mouse_dragged_pre"
+hook_version = 1
+kind = "HEAD"
+helper = "screen_drag.rs"
+bindings = [
+  { name = "game", ty = "&crate::game::Game<'_>", value = "&*self" },
+  { name = "screen", ty = "&horizon_client::mod_api::NativeScreenView<'_>", value = "screen" },
+  { name = "button", ty = "i32", value = "button" },
+  { name = "delta", ty = "[f32; 2]", value = "delta" },
+  { name = "canceled", ty = "&mut bool", value = "&mut *canceled" },
+]
+
+[[injection]]
+id = "screen_mouse_scrolled_pre"
+hook = "screen_mouse_scrolled_pre"
+hook_version = 1
+kind = "HEAD"
+helper = "screen_scroll.rs"
+bindings = [
+  { name = "game", ty = "&crate::game::Game<'_>", value = "&*self" },
+  { name = "screen", ty = "&horizon_client::mod_api::NativeScreenView<'_>", value = "screen" },
+  { name = "scroll", ty = "[f64; 2]", value = "scroll" },
+  { name = "canceled", ty = "&mut bool", value = "&mut *canceled" },
+]
+
+[[injection]]
+id = "screen_key_pressed_pre"
+hook = "screen_key_pressed_pre"
+hook_version = 1
+kind = "HEAD"
+helper = "screen_key.rs"
+bindings = [
+  { name = "game", ty = "&crate::game::Game<'_>", value = "&*self" },
+  { name = "screen", ty = "&horizon_client::mod_api::NativeScreenView<'_>", value = "screen" },
+  { name = "key", ty = "&str", value = "key" },
+]
+
