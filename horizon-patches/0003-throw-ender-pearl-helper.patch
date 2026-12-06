@@ -1,0 +1,85 @@
+--- a/crates/horizon-client/src/game/native_hooks.rs
++++ b/crates/horizon-client/src/game/native_hooks.rs
+@@ -1048,7 +1048,7 @@
+ /// The hook points' API version. The launcher reads this line from the
+ /// source it builds; keep its form.
+ #[allow(dead_code)]
+-pub(crate) const NATIVE_HOOKS_API: u32 = 359;
++pub(crate) const NATIVE_HOOKS_API: u32 = 360;
+ 
+ impl GameLevel<'_> {
+     /// A hopper at `pos` is about to pick up `count` of `item`. Set `cancel` to leave the dropped stack in the world. Server-side. 232.
+--- a/crates/horizon-client/src/game/creatures.rs
++++ b/crates/horizon-client/src/game/creatures.rs
+@@ -6323,6 +6323,39 @@
+     pub(super) fn damage_held_tool(&mut self) {
+         self.damage_held(1);
+     }
++    /// A native mod throws an ender pearl as the player in place (Apoli's `fire_projectile`): `throw_item`'s
++    /// throw of a pearl, from the eyes along the view with the thrower's own movement added, at `speed` and
++    /// `divergence` (a pearl item's are 1.5 and 1.0), and its sound and arm swing, but no item used and no
++    /// cooldown (the mod keeps its own). The pearl is the ordinary one: it teleports the thrower where it lands
++    /// and hurts them for it. False with no player or no eye position. 360.
++    pub(super) fn native_throw_ender_pearl(&mut self, speed: f32, divergence: f32) -> bool {
++        let Some(eye) = self.eye_position() else {
++            return false;
++        };
++        let Some(p) = self.player.as_ref() else {
++            return false;
++        };
++        let on_ground = p.ground.on_ground;
++        let velocity = self.known_player_movement();
++        let start = Vec3::new(eye[0], eye[1] - 0.1, eye[2]);
++        let mut proj = Projectile::new(ProjectileKind::EnderPearl, start, Some(Who::Player));
++        proj.shoot_from_rotation(
++            &mut self.world.random,
++            self.pitch,
++            self.yaw,
++            0.0,
++            speed,
++            divergence,
++            velocity,
++            on_ground,
++        );
++        self.add_projectile(proj);
++        let pitch = 0.4 / (self.world.random.next_float() * 0.4 + 0.8);
++        self.audio
++            .play("minecraft:entity.ender_pearl.throw", Some(eye), 0.5, pitch);
++        self.swing_arm();
++        true
++    }
+     /// Throwables and spawn eggs (SnowballItem/EggItem/EnderpearlItem/SpawnEggItem.use).
+     pub(super) fn throw_item(&mut self, stack: &ItemStack) -> Result<bool> {
+         let item = &*stack.item;
+--- a/native-hooks.json
++++ b/native-hooks.json
+@@ -377,6 +377,10 @@
+       "target": "horizon_client::game::native_motion::Game<'_>::native_push_player"
+     },
+     {
++      "name": "throw_ender_pearl",
++      "target": "horizon_client::game::creatures::Game<'_>::native_throw_ender_pearl"
++    },
++    {
+       "name": "set_flying_speed",
+       "target": "horizon_client::game::native_motion::Game<'_>::native_set_flying_speed"
+     },
+--- a/docs/native-mods.md
++++ b/docs/native-mods.md
+@@ -1540,6 +1540,8 @@
+ 
+ API 359 adds a living entity jumping (`native_living_jump`). Bundles need "hooks": 359.
+ 
++API 360 adds `native_throw_ender_pearl(speed, divergence)`, a helper that throws an ender pearl as the player in place, from the eyes along the view with their own movement added, with the pearl item's sound and arm swing and no item used (the mod keeps its own cooldown): Apoli's `fire_projectile` for a pearl. It is the ordinary pearl, so it teleports the thrower where it lands and hurts them. A pearl item throws at speed 1.5 and divergence 1.0. False with no player. Bundles need "hooks": 360.
++
+ ## What the launcher does
+ 
+ **Developing a mod?** Run `horizon-launcher settings native-profile dev` once, or pick "Dev build" in the Mods page's
+@@ -2581,6 +2583,7 @@
+ 
+ `crates/horizon-client/src/game/native_motion.rs`: a push on a client, a flying speed on a server.
+ 
++- `native_throw_ender_pearl(speed, divergence)` throws an ender pearl as the player in place, using no item: see API 360.
+ - `native_push_player([x, y, z])` (client) adds a push to the player's own velocity, in blocks a tick, as an
+   explosion's knockback does: the player's own game moves them. The server didn't send it, so on a LAN or dedicated
+   server the anticheat's movement check sees a move it can't explain (logged only unless the server sets it to send
